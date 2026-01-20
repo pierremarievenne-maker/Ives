@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amherst College - Philip T. Ives '32 Weather Station</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      background-color: #ffffff;
+      color: #333;
+      line-height: 1.5;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      color: #000080;
+      font-size: 24px;
+      font-weight: normal;
+      margin-bottom: 10px;
+    }
+    
+    .header-line {
+      height: 1px;
+      background-color: #999;
+      margin-bottom: 15px;
+    }
+    
+    .header h2 {
+      color: #000080;
+      font-size: 18px;
+      font-weight: normal;
+      margin-bottom: 15px;
+    }
+    
+    /* Navigation */
+    .nav {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    
+    .nav a {
+      color: #000080;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    
+    .nav a:hover {
+      color: #0000cc;
+    }
+    
+    .nav a.active {
+      font-weight: bold;
+      text-decoration: none;
+    }
+    
+    .nav-separator {
+      margin: 0 8px;
+      color: #666;
+    }
+    
+    /* Status Bar */
+    .status-bar {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      margin-bottom: 15px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .status-bar .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .status-bar .live-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    .status-bar .live-dot.error {
+      background-color: #ef4444;
+      animation: none;
+    }
+    
+    .status-bar .live-dot.loading {
+      background-color: #f59e0b;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .refresh-btn {
+      background: #000080;
+      color: white;
+      border: none;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    
+    .refresh-btn:hover {
+      background: #0000aa;
+    }
+    
+    /* Page Title */
+    .page-title {
+      color: #000080;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    /* Data Boxes */
+    .data-box {
+      border: 1px solid #999;
+    }
+    
+    .data-box-header {
+      background-color: #ddd;
+      padding: 8px 12px;
+      border-bottom: 1px solid #999;
+      font-weight: bold;
+    }
+    
+    .data-box-content {
+      padding: 15px;
+    }
+    
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    
+    table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #ccc;
+    }
+    
+    table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    table td:first-child {
+      background-color: #f0f0f0;
+      width: 50%;
+    }
+    
+    /* Archive Table */
+    .archive-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    
+    .archive-table th {
+      background-color: #f0f0f0;
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #999;
+      font-weight: bold;
+    }
+    
+    .archive-table th.center {
+      text-align: center;
+    }
+    
+    .archive-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #ddd;
+      background-color: transparent;
+    }
+    
+    .archive-table td.center {
+      text-align: center;
+    }
+    
+    /* Visual Conditions */
+    .visual-conditions {
+      text-align: center;
+      padding: 30px 15px;
+      background-color: #f9f9f9;
+      min-height: 120px;
+    }
+    
+    .weather-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+    
+    .visual-label {
+      font-size: 14px;
+      color: #555;
+    }
+    
+    .visual-sublabel {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+    }
+    
+    /* Unit Toggle */
+    .unit-toggle {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    
+    .unit-toggle label {
+      margin: 0 10px;
+      cursor: pointer;
+    }
+    
+    .unit-toggle input {
+      margin-right: 4px;
+    }
+    
+    /* Footer */
+    .footer {
+      margin-top: 30px;
+      padding-top: 15px;
+      border-top: 1px solid #999;
+      text-align: center;
+      font-size: 13px;
+      color: #666;
+    }
+    
+    .footer p {
+      margin: 8px 0;
+    }
+    
+    .footer .data-source {
+      font-size: 11px;
+      color: #999;
+      margin-top: 15px;
+    }
+    
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    /* About & Notes Content */
+    .content-section {
+      max-width: 700px;
+    }
+    
+    .content-section p {
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    
+    .content-section ul, .content-section ol {
+      margin-left: 20px;
+      font-size: 14px;
+    }
+    
+    .content-section li {
+      margin-bottom: 8px;
+    }
+    
+    .content-section ol li {
+      margin-bottom: 15px;
+    }
+    
+    .notes-date {
+      color: #666;
+      font-style: italic;
+      margin-bottom: 15px;
+    }
+    
+    .notes-footer {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #ccc;
+    }
+    
+    a {
+      color: #000080;
+    }
+    
+    .loading {
+      color: #999;
+      font-style: italic;
+    }
+    
+    .error-message {
+      background-color: #fee;
+      border: 1px solid #c00;
+      color: #c00;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- Header -->
+    <div class="header">
+      <h1>Amherst College Weather</h1>
+      <div class="header-line"></div>
+      <h2>Amherst College - Philip T. Ives '32 Weather Station</h2>
+      
+      <!-- Navigation -->
+      <div class="nav">
+        <a id="nav-latest" class="active" onclick="showTab('latest')">Latest Weather</a>
+        <span class="nav-separator">||</span>
+        <a id="nav-about" onclick="showTab('about')">About the Weather Station</a>
+        <span class="nav-separator">||</span>
+        <a id="nav-archives" onclick="showTab('archives')">Weather Data Archives</a>
+        <span class="nav-separator">||</span>
+        <a id="nav-notes" onclick="showTab('notes')">Notes</a>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="live-indicator">
+        <div class="live-dot loading" id="status-dot"></div>
+        <span id="status-text">Loading live data...</span>
+      </div>
+      <button class="refresh-btn" onclick="fetchAllData()">Refresh Data</button>
+    </div>
+
+    <!-- Page Title -->
+    <h2 class="page-title" id="page-title">Latest Weather</h2>
+
+    <!-- Error Message -->
+    <div class="error-message" id="error-message" style="display: none;"></div>
+
+    <!-- LATEST WEATHER TAB -->
+    <div id="tab-latest" class="tab-content active">
+      <div class="grid">
+        
+        <!-- Left Column -->
+        <div class="column">
+          
+          <!-- Latest Conditions -->
+          <div class="data-box">
+            <div class="data-box-header">Latest Conditions (<span id="latest-time">Loading...</span>)</div>
+            <table>
+              <tr>
+                <td>Air Temperature:</td>
+                <td id="latest-temp" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Relative Humidity:</td>
+                <td id="latest-humidity" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Dewpoint:</td>
+                <td id="latest-dewpoint" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Pressure:</td>
+                <td id="latest-pressure" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Precipitation:</td>
+                <td id="latest-precip" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Wind Speed:</td>
+                <td id="latest-wind" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Wind Direction:</td>
+                <td id="latest-wind-dir" class="loading">Loading...</td>
+              </tr>
+            </table>
+          </div>
+          
+          <!-- Visual Conditions -->
+          <div class="data-box">
+            <div class="data-box-header">Visual Conditions (Looking South)</div>
+            <div class="visual-conditions">
+              <div class="weather-icon" id="weather-icon">⏳</div>
+              <div class="visual-label" id="weather-description">Loading conditions...</div>
+              <div class="visual-sublabel">Amherst College, MA</div>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Right Column -->
+        <div class="column">
+          
+          <!-- Today -->
+          <div class="data-box">
+            <div class="data-box-header">Today (<span id="today-date">Loading...</span>)</div>
+            <table>
+              <tr>
+                <td>High Temperature:</td>
+                <td id="today-high" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Low Temperature:</td>
+                <td id="today-low" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Total Precipitation:</td>
+                <td id="today-precip" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Max Wind Speed:</td>
+                <td id="today-max-wind" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Dominant Wind Dir:</td>
+                <td id="today-wind-dir" class="loading">Loading...</td>
+              </tr>
+            </table>
+          </div>
+          
+          <!-- Yesterday -->
+          <div class="data-box">
+            <div class="data-box-header">Yesterday (<span id="yesterday-date">Loading...</span>)</div>
+            <table>
+              <tr>
+                <td>High Temperature:</td>
+                <td id="yesterday-high" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Low Temperature:</td>
+                <td id="yesterday-low" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Total Precipitation:</td>
+                <td id="yesterday-precip" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Max Wind Speed:</td>
+                <td id="yesterday-max-wind" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Dominant Wind Dir:</td>
+                <td id="yesterday-wind-dir" class="loading">Loading...</td>
+              </tr>
+            </table>
+          </div>
+          
+          <!-- Past 7 Days -->
+          <div class="data-box">
+            <div class="data-box-header">Past 7 Days</div>
+            <table>
+              <tr>
+                <td>High Temperature:</td>
+                <td id="week-high" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Low Temperature:</td>
+                <td id="week-low" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Total Precipitation:</td>
+                <td id="week-precip" class="loading">Loading...</td>
+              </tr>
+            </table>
+          </div>
+          
+          <!-- Current Forecast -->
+          <div class="data-box">
+            <div class="data-box-header">Forecast (Next 24 Hours)</div>
+            <table>
+              <tr>
+                <td>Expected High:</td>
+                <td id="forecast-high" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Expected Low:</td>
+                <td id="forecast-low" class="loading">Loading...</td>
+              </tr>
+              <tr>
+                <td>Precipitation Chance:</td>
+                <td id="forecast-precip-chance" class="loading">Loading...</td>
+              </tr>
+            </table>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT TAB -->
+    <div id="tab-about" class="tab-content">
+      <div class="content-section">
+        
+        <div class="data-box" style="margin-bottom: 20px;">
+          <div class="data-box-header">Station History</div>
+          <div class="data-box-content">
+            <p>
+              The Amherst College weather station holds one of the longest continuous climate records in Massachusetts, 
+              beginning in <strong>1835</strong> with Professor Ebenezer Strong Snell (Class of 1822).
+            </p>
+            <p>
+              Professor Snell maintained meticulous weather observations at least twice daily in the morning and afternoon 
+              until his death in 1876. His daughter, Sabra Snell, continued the work until 1902. These are among the 
+              earliest weather records on file for Massachusetts.
+            </p>
+            <p>
+              The Massachusetts Agricultural College (now UMass Amherst) maintained records from 1891 to 1924 through 
+              the Hatch Experimental Station.
+            </p>
+            <p>
+              In <strong>October 1948</strong>, Dr. Philip T. Ives (Class of 1932) began collecting climatological data 
+              at the college weather station. This tradition continues to the present day, with data deposited annually 
+              to the Amherst College Archives.
+            </p>
+          </div>
+        </div>
+        
+        <div class="data-box" style="margin-bottom: 20px;">
+          <div class="data-box-header">Station Information</div>
+          <table>
+            <tr>
+              <td style="width: 35%;">Name:</td>
+              <td>Philip T. Ives '32 Weather Station</td>
+            </tr>
+            <tr>
+              <td>Location:</td>
+              <td>Webster Hall, Amherst College</td>
+            </tr>
+            <tr>
+              <td>Coordinates:</td>
+              <td>42.3709°N, 72.5170°W</td>
+            </tr>
+            <tr>
+              <td>Elevation:</td>
+              <td>Approximately 270 feet (82 m)</td>
+            </tr>
+            <tr>
+              <td>Established:</td>
+              <td>October 1948 (Ives station); Records since 1835 (Snell family)</td>
+            </tr>
+            <tr>
+              <td>Data Source:</td>
+              <td>Open-Meteo API (live updates)</td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="data-box">
+          <div class="data-box-header">Parameters Measured</div>
+          <div class="data-box-content">
+            <ul>
+              <li>Air Temperature</li>
+              <li>Relative Humidity</li>
+              <li>Dewpoint</li>
+              <li>Barometric Pressure</li>
+              <li>Precipitation</li>
+              <li>Wind Speed</li>
+              <li>Wind Direction</li>
+            </ul>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- ARCHIVES TAB -->
+    <div id="tab-archives" class="tab-content">
+      <div class="content-section" style="max-width: 100%;">
+        
+        <div class="data-box" style="margin-bottom: 20px;">
+          <div class="data-box-header">Weather Data Archives</div>
+          <div class="data-box-content">
+            <p>
+              This page displays live weather data from the Open-Meteo API for the Amherst College location.
+              Data is updated every time you load or refresh the page.
+            </p>
+            <p>
+              For historical data from the official Ives Weather Station, visit 
+              <a href="https://weather.sites.amherst.edu/archives.php" target="_blank">weather.sites.amherst.edu/archives.php</a>
+            </p>
+          </div>
+        </div>
+        
+        <div class="data-box">
+          <div class="data-box-header">Past 14 Days Weather History</div>
+          <div style="overflow-x: auto;">
+            <table class="archive-table" id="archive-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="center">High</th>
+                  <th class="center">Low</th>
+                  <th class="center">Precip</th>
+                  <th class="center">Max Wind</th>
+                  <th class="center">Wind Dir</th>
+                </tr>
+              </thead>
+              <tbody id="archive-tbody">
+                <tr><td colspan="6" class="loading" style="text-align: center; padding: 20px;">Loading historical data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- NOTES TAB -->
+    <div id="tab-notes" class="tab-content">
+      <div class="content-section">
+        
+        <div class="data-box">
+          <div class="data-box-header">Important Notes About This Weather Display</div>
+          <div class="data-box-content">
+            <p class="notes-date">(Live Data Version)</p>
+            
+            <ol>
+              <li>
+                <strong>Data Source:</strong> This page pulls live weather data from the 
+                <a href="https://open-meteo.com/" target="_blank">Open-Meteo API</a>, a free and open-source weather API.
+                The data represents conditions at Amherst College coordinates (42.3709°N, 72.5170°W).
+              </li>
+              <li>
+                <strong>Update Frequency:</strong> Data is fetched when you load the page or click "Refresh Data". 
+                The Open-Meteo API provides hourly updates for current conditions. The page auto-refreshes every 10 minutes.
+              </li>
+              <li>
+                <strong>Historical Notes from the Original Station:</strong> The actual Ives Weather Station thermometer 
+                sits between Webster Hall and Appleton Dorm. This location tends to be warmer than surrounding areas, 
+                especially during afternoons near the equinoxes. A steam tunnel beneath the station causes snow to melt quickly.
+              </li>
+              <li>
+                <strong>Official Data:</strong> For official Ives Weather Station data, visit 
+                <a href="https://weather.sites.amherst.edu/" target="_blank">weather.sites.amherst.edu</a>
+              </li>
+            </ol>
+            
+            <div class="notes-footer">
+              <p>
+                Original weather station questions can be addressed to Steve Sauter 
+                &lt;sasauter@amherst.edu&gt;
+              </p>
+              <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                This display is an unofficial visualization using publicly available weather data for the Amherst, MA area.
+              </p>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Unit Toggle -->
+    <div class="unit-toggle">
+      <label>
+        <input type="radio" name="units" value="english" checked onchange="setUnits('english')">
+        English
+      </label>
+      <label>
+        <input type="radio" name="units" value="metric" onchange="setUnits('metric')">
+        Metric
+      </label>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Questions? Write Fred Venne &lt;avenne @ amherst.edu&gt;</p>
+      <p>Copyright ©2004 The Trustees of Amherst College</p>
+      <p class="data-source">
+        Live data provided by <a href="https://open-meteo.com/" target="_blank">Open-Meteo API</a> | 
+        Location: Amherst College (42.3709°N, 72.5170°W)
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    // Amherst College coordinates
+    const LAT = 42.3709;
+    const LON = -72.5170;
+    
+    // State
+    let isMetric = false;
+    let currentData = null;
+    let historicalData = null;
+    
+    // Weather code to description and icon mapping
+    const weatherCodes = {
+      0: { desc: 'Clear sky', icon: '☀️' },
+      1: { desc: 'Mainly clear', icon: '🌤️' },
+      2: { desc: 'Partly cloudy', icon: '⛅' },
+      3: { desc: 'Overcast', icon: '☁️' },
+      45: { desc: 'Foggy', icon: '🌫️' },
+      48: { desc: 'Depositing rime fog', icon: '🌫️' },
+      51: { desc: 'Light drizzle', icon: '🌧️' },
+      53: { desc: 'Moderate drizzle', icon: '🌧️' },
+      55: { desc: 'Dense drizzle', icon: '🌧️' },
+      56: { desc: 'Light freezing drizzle', icon: '🌨️' },
+      57: { desc: 'Dense freezing drizzle', icon: '🌨️' },
+      61: { desc: 'Slight rain', icon: '🌧️' },
+      63: { desc: 'Moderate rain', icon: '🌧️' },
+      65: { desc: 'Heavy rain', icon: '🌧️' },
+      66: { desc: 'Light freezing rain', icon: '🌨️' },
+      67: { desc: 'Heavy freezing rain', icon: '🌨️' },
+      71: { desc: 'Slight snow fall', icon: '🌨️' },
+      73: { desc: 'Moderate snow fall', icon: '🌨️' },
+      75: { desc: 'Heavy snow fall', icon: '❄️' },
+      77: { desc: 'Snow grains', icon: '🌨️' },
+      80: { desc: 'Slight rain showers', icon: '🌦️' },
+      81: { desc: 'Moderate rain showers', icon: '🌦️' },
+      82: { desc: 'Violent rain showers', icon: '⛈️' },
+      85: { desc: 'Slight snow showers', icon: '🌨️' },
+      86: { desc: 'Heavy snow showers', icon: '❄️' },
+      95: { desc: 'Thunderstorm', icon: '⛈️' },
+      96: { desc: 'Thunderstorm with slight hail', icon: '⛈️' },
+      99: { desc: 'Thunderstorm with heavy hail', icon: '⛈️' }
+    };
+    
+    // Wind direction conversion
+    function degreesToDirection(degrees) {
+      if (degrees === null || degrees === undefined) return 'N/A';
+      const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+      const index = Math.round(degrees / 22.5) % 16;
+      return directions[index] + ' (' + Math.round(degrees) + '°)';
+    }
+    
+    // Tab Navigation
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav a').forEach(link => link.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.getElementById('nav-' + tabName).classList.add('active');
+      
+      const titles = {
+        latest: 'Latest Weather',
+        about: 'About the Weather Station',
+        archives: 'Weather Data Archives',
+        notes: 'Notes'
+      };
+      document.getElementById('page-title').textContent = titles[tabName];
+    }
+    
+    // Unit Conversion
+    function cToF(c) { return (c * 9/5) + 32; }
+    function mmToIn(mm) { return mm / 25.4; }
+    function kmhToMph(kmh) { return kmh / 1.609; }
+    function hPaToInHg(hPa) { return hPa / 33.8639; }
+    
+    function formatTemp(celsius) {
+      if (celsius === null || celsius === undefined) return 'N/A';
+      if (isMetric) {
+        return Math.round(celsius * 10) / 10 + ' °C';
+      } else {
+        return Math.round(cToF(celsius)) + ' °F';
+      }
+    }
+    
+    function formatPrecip(mm) {
+      if (mm === null || mm === undefined) return 'N/A';
+      if (isMetric) {
+        return Math.round(mm * 10) / 10 + ' mm';
+      } else {
+        return Math.round(mmToIn(mm) * 100) / 100 + ' in';
+      }
+    }
+    
+    function formatWind(kmh) {
+      if (kmh === null || kmh === undefined) return 'N/A';
+      if (isMetric) {
+        return Math.round(kmh * 10) / 10 + ' km/h';
+      } else {
+        return Math.round(kmhToMph(kmh)) + ' mph';
+      }
+    }
+    
+    function formatPressure(hPa) {
+      if (hPa === null || hPa === undefined) return 'N/A';
+      if (isMetric) {
+        return Math.round(hPa * 10) / 10 + ' hPa';
+      } else {
+        return (Math.round(hPaToInHg(hPa) * 100) / 100) + ' in Hg';
+      }
+    }
+    
+    function setUnits(unit) {
+      isMetric = (unit === 'metric');
+      if (currentData) updateCurrentDisplay();
+      if (historicalData) updateHistoricalDisplay();
+    }
+    
+    // Fetch current weather data
+    async function fetchCurrentWeather() {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant&timezone=America%2FNew_York&past_days=1&forecast_days=2`;
+      
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Failed to fetch current weather');
+      return await response.json();
+    }
+    
+    // Fetch historical weather data
+    async function fetchHistoricalWeather() {
+      const endDate = new Date();
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() - 14);
+      
+      const formatDate = (d) => d.toISOString().split('T')[0];
+      
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant&timezone=America%2FNew_York&start_date=${formatDate(startDate)}&end_date=${formatDate(endDate)}`;
+      
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Failed to fetch historical weather');
+      return await response.json();
+    }
+    
+    // Calculate dewpoint from temperature and humidity
+    function calculateDewpoint(tempC, humidity) {
+      const a = 17.27;
+      const b = 237.7;
+      const alpha = ((a * tempC) / (b + tempC)) + Math.log(humidity / 100);
+      return (b * alpha) / (a - alpha);
+    }
+    
+    // Update current weather display
+    function updateCurrentDisplay() {
+      if (!currentData) return;
+      
+      const current = currentData.current;
+      const daily = currentData.daily;
+      const hourly = currentData.hourly;
+      
+      // Latest conditions
+      const now = new Date(current.time);
+      document.getElementById('latest-time').textContent = now.toLocaleString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true,
+        month: 'numeric',
+        day: 'numeric',
+        year: '2-digit'
+      });
+      
+      document.getElementById('latest-temp').textContent = formatTemp(current.temperature_2m);
+      document.getElementById('latest-temp').classList.remove('loading');
+      
+      document.getElementById('latest-humidity').textContent = current.relative_humidity_2m + '%';
+      document.getElementById('latest-humidity').classList.remove('loading');
+      
+      const dewpoint = calculateDewpoint(current.temperature_2m, current.relative_humidity_2m);
+      document.getElementById('latest-dewpoint').textContent = formatTemp(dewpoint);
+      document.getElementById('latest-dewpoint').classList.remove('loading');
+      
+      document.getElementById('latest-pressure').textContent = formatPressure(current.surface_pressure);
+      document.getElementById('latest-pressure').classList.remove('loading');
+      
+      document.getElementById('latest-precip').textContent = formatPrecip(current.precipitation);
+      document.getElementById('latest-precip').classList.remove('loading');
+      
+      document.getElementById('latest-wind').textContent = formatWind(current.wind_speed_10m);
+      document.getElementById('latest-wind').classList.remove('loading');
+      
+      document.getElementById('latest-wind-dir').textContent = degreesToDirection(current.wind_direction_10m);
+      document.getElementById('latest-wind-dir').classList.remove('loading');
+      
+      // Weather icon and description
+      const weather = weatherCodes[current.weather_code] || { desc: 'Unknown', icon: '❓' };
+      document.getElementById('weather-icon').textContent = weather.icon;
+      document.getElementById('weather-description').textContent = weather.desc;
+      
+      // Today (index 1 because we have past_days=1)
+      const todayIndex = 1;
+      const todayDate = new Date(daily.time[todayIndex]);
+      document.getElementById('today-date').textContent = todayDate.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
+      
+      document.getElementById('today-high').textContent = formatTemp(daily.temperature_2m_max[todayIndex]);
+      document.getElementById('today-high').classList.remove('loading');
+      
+      document.getElementById('today-low').textContent = formatTemp(daily.temperature_2m_min[todayIndex]);
+      document.getElementById('today-low').classList.remove('loading');
+      
+      document.getElementById('today-precip').textContent = formatPrecip(daily.precipitation_sum[todayIndex]);
+      document.getElementById('today-precip').classList.remove('loading');
+      
+      document.getElementById('today-max-wind').textContent = formatWind(daily.wind_speed_10m_max[todayIndex]);
+      document.getElementById('today-max-wind').classList.remove('loading');
+      
+      document.getElementById('today-wind-dir').textContent = degreesToDirection(daily.wind_direction_10m_dominant[todayIndex]);
+      document.getElementById('today-wind-dir').classList.remove('loading');
+      
+      // Yesterday (index 0)
+      const yesterdayIndex = 0;
+      const yesterdayDate = new Date(daily.time[yesterdayIndex]);
+      document.getElementById('yesterday-date').textContent = yesterdayDate.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
+      
+      document.getElementById('yesterday-high').textContent = formatTemp(daily.temperature_2m_max[yesterdayIndex]);
+      document.getElementById('yesterday-high').classList.remove('loading');
+      
+      document.getElementById('yesterday-low').textContent = formatTemp(daily.temperature_2m_min[yesterdayIndex]);
+      document.getElementById('yesterday-low').classList.remove('loading');
+      
+      document.getElementById('yesterday-precip').textContent = formatPrecip(daily.precipitation_sum[yesterdayIndex]);
+      document.getElementById('yesterday-precip').classList.remove('loading');
+      
+      document.getElementById('yesterday-max-wind').textContent = formatWind(daily.wind_speed_10m_max[yesterdayIndex]);
+      document.getElementById('yesterday-max-wind').classList.remove('loading');
+      
+      document.getElementById('yesterday-wind-dir').textContent = degreesToDirection(daily.wind_direction_10m_dominant[yesterdayIndex]);
+      document.getElementById('yesterday-wind-dir').classList.remove('loading');
+      
+      // Forecast (index 2 = tomorrow)
+      const forecastIndex = 2;
+      if (daily.temperature_2m_max[forecastIndex] !== undefined) {
+        document.getElementById('forecast-high').textContent = formatTemp(daily.temperature_2m_max[forecastIndex]);
+        document.getElementById('forecast-high').classList.remove('loading');
+        
+        document.getElementById('forecast-low').textContent = formatTemp(daily.temperature_2m_min[forecastIndex]);
+        document.getElementById('forecast-low').classList.remove('loading');
+      }
+      
+      // Get max precipitation probability for next 24 hours
+      if (hourly && hourly.precipitation_probability) {
+        const next24Hours = hourly.precipitation_probability.slice(0, 24);
+        const validProbs = next24Hours.filter(p => p !== null && p !== undefined);
+        const maxPrecipProb = validProbs.length > 0 ? Math.max(...validProbs) : 0;
+        document.getElementById('forecast-precip-chance').textContent = maxPrecipProb + '%';
+        document.getElementById('forecast-precip-chance').classList.remove('loading');
+      }
+    }
+    
+    // Update historical display
+    function updateHistoricalDisplay() {
+      if (!historicalData) return;
+      
+      const daily = historicalData.daily;
+      const tbody = document.getElementById('archive-tbody');
+      tbody.innerHTML = '';
+      
+      // Calculate week stats
+      let weekHigh = -Infinity, weekLow = Infinity, weekPrecip = 0;
+      let weekHighDate = '', weekLowDate = '';
+      
+      // Process last 7 days for stats
+      const last7Start = Math.max(0, daily.time.length - 7);
+      for (let i = last7Start; i < daily.time.length; i++) {
+        if (daily.temperature_2m_max[i] > weekHigh) {
+          weekHigh = daily.temperature_2m_max[i];
+          weekHighDate = new Date(daily.time[i]).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
+        }
+        if (daily.temperature_2m_min[i] < weekLow) {
+          weekLow = daily.temperature_2m_min[i];
+          weekLowDate = new Date(daily.time[i]).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
+        }
+        weekPrecip += daily.precipitation_sum[i] || 0;
+      }
+      
+      document.getElementById('week-high').textContent = formatTemp(weekHigh) + ' (' + weekHighDate + ')';
+      document.getElementById('week-high').classList.remove('loading');
+      
+      document.getElementById('week-low').textContent = formatTemp(weekLow) + ' (' + weekLowDate + ')';
+      document.getElementById('week-low').classList.remove('loading');
+      
+      document.getElementById('week-precip').textContent = formatPrecip(weekPrecip);
+      document.getElementById('week-precip').classList.remove('loading');
+      
+      // Build archive table (reverse order - newest first)
+      for (let i = daily.time.length - 1; i >= 0; i--) {
+        const row = document.createElement('tr');
+        const date = new Date(daily.time[i]);
+        const dateStr = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        
+        row.innerHTML = `
+          <td>${dateStr}</td>
+          <td class="center">${formatTemp(daily.temperature_2m_max[i])}</td>
+          <td class="center">${formatTemp(daily.temperature_2m_min[i])}</td>
+          <td class="center">${daily.precipitation_sum[i] > 0 ? formatPrecip(daily.precipitation_sum[i]) : '-'}</td>
+          <td class="center">${formatWind(daily.wind_speed_10m_max[i])}</td>
+          <td class="center">${degreesToDirection(daily.wind_direction_10m_dominant[i])}</td>
+        `;
+        tbody.appendChild(row);
+      }
+    }
+    
+    // Fetch all data
+    async function fetchAllData() {
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const errorMessage = document.getElementById('error-message');
+      
+      statusDot.className = 'live-dot loading';
+      statusText.textContent = 'Fetching live data...';
+      errorMessage.style.display = 'none';
+      
+      try {
+        // Fetch both current and historical data
+        const [current, historical] = await Promise.all([
+          fetchCurrentWeather(),
+          fetchHistoricalWeather()
+        ]);
+        
+        currentData = current;
+        historicalData = historical;
+        
+        updateCurrentDisplay();
+        updateHistoricalDisplay();
+        
+        statusDot.className = 'live-dot';
+        const updateTime = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        statusText.textContent = `Live data updated at ${updateTime}`;
+        
+      } catch (error) {
+        console.error('Error fetching weather data:', error);
+        statusDot.className = 'live-dot error';
+        statusText.textContent = 'Error loading data';
+        errorMessage.textContent = 'Failed to load weather data: ' + error.message + '. Please try refreshing.';
+        errorMessage.style.display = 'block';
+      }
+    }
+    
+    // Initialize
+    fetchAllData();
+    
+    // Auto-refresh every 10 minutes
+    setInterval(fetchAllData, 10 * 60 * 1000);
+  </script>
+</body>
+</html>
